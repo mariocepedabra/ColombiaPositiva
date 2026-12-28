@@ -1,11 +1,11 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import type { Ad } from '@/lib/ads'
+import type { AnuncioPublico } from '@/lib/ads'
 
 const ROTATE_MS = 10_000
 
-function AdBanner({ ad }: { ad: Ad }) {
+function AdBanner({ ad }: { ad: AnuncioPublico }) {
   const media = ad.media_type === 'video' ? (
     <video
       src={ad.media_url}
@@ -36,7 +36,7 @@ function AdBanner({ ad }: { ad: Ad }) {
   return inner
 }
 
-export default function AdCarousel({ ads }: { ads: Ad[] }) {
+export default function AdCarousel({ ads }: { ads: AnuncioPublico[] }) {
   const total = ads.length
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)

@@ -1,11 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { crearFreno, extensionDeTipo, MENSAJE_FRENO } from '@/lib/formularios-publicos'
 import { createAdminClient } from '@/lib/supabase/admin'
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 const MAX_SIZE = 5 * 1024 * 1024
 
+const frenado = crearFreno(15)
+
 export async function POST(request: NextRequest) {
   try {
+    if (frenado(request)) {
+      return NextResponse.json({ error: MENSAJE_FRENO }, { status: 429 })
+    }
     const formData = await request.formData()
     const file = formData.get('file') as File | null
 
@@ -22,8 +28,7 @@ export async function POST(request: NextRequest) {
     }
 
     const supabase = createAdminClient()
-    const ext = file.name.split('.').pop() ?? 'jpg'
-    const filename = `nota-positiva/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
+    const filename = `nota-positiva/${Date.now()}-${Math.random().toString(36).slice(2)}.${extensionDeTipo(file.type)}`
 
     const arrayBuffer = await file.arrayBuffer()
     const buffer = Buffer.from(arrayBuffer)

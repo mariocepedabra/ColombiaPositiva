@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { crearFreno, extensionDeTipo, MENSAJE_FRENO } from '@/lib/formularios-publicos'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getSettings } from '@/lib/settings'
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime']
+
+const frenado = crearFreno(20)
 
 // Esta ruta NO recibe el archivo (para no chocar con el límite de tamaño de
 // cuerpo de las funciones serverless de Vercel). En su lugar valida los datos
@@ -12,13 +15,15 @@ const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime']
 // configuración del panel, no el de la plataforma.
 export async function POST(request: NextRequest) {
   try {
+    if (frenado(request)) {
+      return NextResponse.json({ error: MENSAJE_FRENO }, { status: 429 })
+    }
     const body = await request.json().catch(() => null)
     if (!body) {
       return NextResponse.json({ error: 'Solicitud inválida' }, { status: 400 })
     }
 
     const kind = body.kind === 'video' ? 'video' : 'image'
-    const filename = typeof body.filename === 'string' ? body.filename : ''
     const contentType = typeof body.contentType === 'string' ? body.contentType : ''
     const size = typeof body.size === 'number' ? body.size : 0
 
@@ -46,8 +51,7 @@ export async function POST(request: NextRequest) {
     // los videos a "videos" (ese bucket admite formatos de video y tiene un
     // límite de tamaño mayor). El navegador subirá el archivo directamente ahí.
     const bucket = isVideo ? 'videos' : 'article-images'
-    const ext = filename.split('.').pop()?.toLowerCase() || (isVideo ? 'mp4' : 'jpg')
-    const path = `pautas/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
+    const path = `pautas/${Date.now()}-${Math.random().toString(36).slice(2)}.${extensionDeTipo(contentType)}`
 
     const { data, error } = await supabase.storage
       .from(bucket)
