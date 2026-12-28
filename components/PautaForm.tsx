@@ -126,7 +126,7 @@ export default function PautaForm({ maxImageMb, maxVideoMb, gatewayConfigured, p
     if (!submitted) return
     setPaying(true)
     try {
-      const url = await getAdCheckoutUrl(submitted.id, submitted.price, email || undefined)
+      const url = await getAdCheckoutUrl(submitted.id, email || undefined)
       if (url) {
         window.location.href = url
       } else {
