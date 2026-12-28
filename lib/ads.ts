@@ -58,3 +58,11 @@ export type Ad = {
   zones: string[]
   sort_order: number
 }
+
+// Lo que se puede mostrar a cualquiera. El correo, el teléfono y los datos de
+// pago del anunciante solo se leen desde el panel (clave de servicio): la base
+// tampoco se los entrega a la clave pública, así que aquí no sirve un `*`.
+export const COLUMNAS_PUBLICAS_ANUNCIO =
+  'id,created_at,advertiser_name,company,target_url,media_type,media_url,status,start_date,end_date,zones,sort_order'
+
+export type AnuncioPublico = Omit<Ad, 'email' | 'phone' | 'days' | 'price' | 'paid' | 'payment_reference'>

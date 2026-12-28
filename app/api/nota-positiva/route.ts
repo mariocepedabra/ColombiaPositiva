@@ -1,12 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
+import { crearFreno, enlaceWeb, escaparHtml, MENSAJE_FRENO, textoDeAsunto } from '@/lib/formularios-publicos'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
+const frenado = crearFreno(6)
+
 export async function POST(request: NextRequest) {
   try {
+    if (frenado(request)) {
+      return NextResponse.json({ error: MENSAJE_FRENO }, { status: 429 })
+    }
     const body = await request.json()
-    const { name, email, title, description, region, mediaUrl, mediaType } = body
+    const { name, email, title, description, region, mediaType } = body
+    const mediaUrl = enlaceWeb(body.mediaUrl)
 
     if (!name || !title || !description) {
       return NextResponse.json({ error: 'Faltan campos obligatorios' }, { status: 400 })
@@ -50,7 +57,7 @@ export async function POST(request: NextRequest) {
     await resend.emails.send({
       from: `Colombia Positiva <${fromEmail}>`,
       to: adminEmail,
-      subject: `📬 Nueva Nota Positiva — ${title}`,
+      subject: `📬 Nueva Nota Positiva — ${textoDeAsunto(title)}`,
       html: `
         <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; color: #1c1c1c;">
           <div style="background: #013262; padding: 24px; text-align: center;">
@@ -61,30 +68,30 @@ export async function POST(request: NextRequest) {
           </div>
 
           <div style="padding: 32px; border: 1px solid #e8e8e4; border-top: none;">
-            <h2 style="font-size: 22px; color: #1c1c1c; margin: 0 0 8px;">${title}</h2>
+            <h2 style="font-size: 22px; color: #1c1c1c; margin: 0 0 8px;">${escaparHtml(title)}</h2>
             <div style="border-left: 3px solid #013262; padding-left: 16px; margin: 16px 0;">
-              <p style="margin: 0; font-size: 15px; line-height: 1.7; color: #2e2e2e;">${description}</p>
+              <p style="margin: 0; font-size: 15px; line-height: 1.7; color: #2e2e2e;">${escaparHtml(description)}</p>
             </div>
 
             <table style="width: 100%; border-collapse: collapse; margin-top: 24px;">
               <tr>
                 <td style="font-size: 12px; font-family: sans-serif; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; color: #9a9a90; padding: 8px 0; border-top: 1px solid #e8e8e4; width: 120px;">Enviado por</td>
-                <td style="font-size: 14px; font-family: sans-serif; padding: 8px 0; border-top: 1px solid #e8e8e4;">${name}</td>
+                <td style="font-size: 14px; font-family: sans-serif; padding: 8px 0; border-top: 1px solid #e8e8e4;">${escaparHtml(name)}</td>
               </tr>
               ${email ? `
               <tr>
                 <td style="font-size: 12px; font-family: sans-serif; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; color: #9a9a90; padding: 8px 0; border-top: 1px solid #e8e8e4;">Correo</td>
-                <td style="font-size: 14px; font-family: sans-serif; padding: 8px 0; border-top: 1px solid #e8e8e4;"><a href="mailto:${email}" style="color: #013262;">${email}</a></td>
+                <td style="font-size: 14px; font-family: sans-serif; padding: 8px 0; border-top: 1px solid #e8e8e4;"><a href="mailto:${escaparHtml(email)}" style="color: #013262;">${escaparHtml(email)}</a></td>
               </tr>` : ''}
               ${region ? `
               <tr>
                 <td style="font-size: 12px; font-family: sans-serif; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; color: #9a9a90; padding: 8px 0; border-top: 1px solid #e8e8e4;">Región</td>
-                <td style="font-size: 14px; font-family: sans-serif; padding: 8px 0; border-top: 1px solid #e8e8e4;">${region}</td>
+                <td style="font-size: 14px; font-family: sans-serif; padding: 8px 0; border-top: 1px solid #e8e8e4;">${escaparHtml(region)}</td>
               </tr>` : ''}
               ${mediaUrl ? `
               <tr>
                 <td style="font-size: 12px; font-family: sans-serif; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; color: #9a9a90; padding: 8px 0; border-top: 1px solid #e8e8e4;">${mediaType === 'video' ? 'Video' : 'Imagen'}</td>
-                <td style="font-size: 14px; font-family: sans-serif; padding: 8px 0; border-top: 1px solid #e8e8e4;"><a href="${mediaUrl}" style="color: #013262; word-break: break-all;">${mediaUrl}</a></td>
+                <td style="font-size: 14px; font-family: sans-serif; padding: 8px 0; border-top: 1px solid #e8e8e4;"><a href="${escaparHtml(mediaUrl)}" style="color: #013262; word-break: break-all;">${escaparHtml(mediaUrl)}</a></td>
               </tr>` : ''}
             </table>
 
