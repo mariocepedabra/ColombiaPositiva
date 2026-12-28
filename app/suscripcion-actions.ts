@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getPlanFromPricing } from '@/lib/subscription'
 import { getPricing } from '@/lib/pricing'
-import { getSubscriptionCheckoutUrl } from '@/app/public-actions'
+import { urlDePagoSuscripcion } from '@/lib/pagos'
 
 type Result = { url?: string; error?: string }
 
@@ -79,7 +79,7 @@ export async function startSubscriptionCheckout(formData: FormData): Promise<Res
   }
 
   // 3. Construir la URL de pago
-  const url = await getSubscriptionCheckoutUrl(sub.id, plan.priceCop, userEmail ?? undefined)
+  const url = await urlDePagoSuscripcion(sub.id, plan.priceCop, userEmail ?? undefined)
   if (!url) {
     return { error: 'El pago no está disponible en este momento. Tu cuenta quedó creada; intenta más tarde o contacta al equipo.' }
   }
